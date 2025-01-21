@@ -1,0 +1,925 @@
+\documentclass[a4paper,11pt]{article}
+
+% Packages
+\usepackage[utf8]{inputenc}    % UTF-8 encoding
+\usepackage{amsmath}          % Math formulas
+\usepackage{amssymb}          % Math symbols
+\usepackage{amsthm}           % Theorem environments
+\usepackage{geometry}         % Page layout
+\geometry{margin=1in}
+\usepackage{graphicx}         % For including graphics
+\usepackage{hyperref}         % Hyperlinks in the document
+\usepackage{enumitem}         % Better control over lists
+
+% Title
+\title{Pythonic Linear Algebra}
+\author{Mikhail Berkov}
+
+% Theorem environments
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\usepackage{minted}
+
+\setlength{\parindent}{0pt}
+
+% Document starts
+\begin{document}
+
+% Title Page
+\maketitle
+\tableofcontents
+\newpage
+
+% Introduction
+\section{Vectors in \( \mathbb{R}^n \)}
+
+% Vector Spaces
+\subsection{The Vector Space \( \mathbb{R}^n \)}
+
+The most important object in linear algebra is the vector space \( (\mathbb{R}^n, +, \cdot) \). This vector space consists of the set \( \mathbb{R}^n \) together with the functions \( + \) (representing vector addition) and \( \cdot \) (representing scalar multiplication). \\
+
+The set \( \mathbb{R}^n \) contains all \( n \)-dimensional vectors. The term "n-dimensional vector" sounds super fancy, but it really isn’t. Setting geometry aside for now (always a good idea), an \( n \)-dimensional vector is simply a list containing \( n \) numbers:  
+\[
+\mathbf{v} = (v_1, \dots, v_n).
+\]
+
+\begin{example}
+The vector \( \mathbf{v} = (3, 4) \) is a two-dimensional vector.
+\end{example}
+
+\begin{example}
+The vector \( \mathbf{v} = (3, 4, 5) \) is a three-dimensional vector.
+\end{example}
+
+Here is how you could define these vectors in numpy:
+
+\begin{minted}[frame=lines,fontsize=\small]{python}
+import numpy as np
+
+v = np.array([3, 4])
+w = np.array([3, 4, 5])
+
+print("Vector v:", v)
+print("Vector w:", w)
+\end{minted}
+
+
+The vector addition function \( + : \mathbb{R}^n \times \mathbb{R}^n \to \mathbb{R}^n \) is a function that takes two vectors in \( \mathbb{R}^n \) and produces another vector in \( \mathbb{R}^n \) by adding their components, i.e.,  
+\[
+\mathbf{v} + \mathbf{w} = (v_1, \dots, v_n) + (w_1, \dots, w_n) = (v_1 + w_1, \dots, v_n + w_n).
+\]
+
+\begin{example}
+Let \( \mathbf{v} = (3, 4) \), \( \mathbf{w} = (1, 2) \). Then  
+\[
+\mathbf{v} + \mathbf{w} = (3, 4) + (1, 2) = (4, 6).
+\]
+\end{example}
+
+\begin{example}
+Let \( \mathbf{v} = (3, 4, 5) \), \( \mathbf{w} = (1, 2, 3) \). Then  
+\[
+\mathbf{v} + \mathbf{w} = (3, 4, 5) + (1, 2, 3) = (4, 6, 8).
+\]
+\end{example}
+
+Here is how you can perform vector addition in NumPy:
+
+\begin{minted}[frame=lines,fontsize=\small]{python}
+import numpy as np
+
+v = np.array([3, 4])
+w = np.array([1, 2])
+print("v + w:", v + w)
+
+v = np.array([3, 4, 5])
+w = np.array([1, 2, 3])
+print("v + w:", v + w)
+\end{minted}
+
+Scalar multiplication is a function \( \cdot : \mathbb{R} \times \mathbb{R}^n \to \mathbb{R}^n \) that takes a scalar \( c \in \mathbb{R} \) and a vector \( \mathbf{v} \in \mathbb{R}^n \), and produces another vector in \( \mathbb{R}^n \) by scaling each component of \( \mathbf{v} \). Formally,  
+\[
+c \cdot \mathbf{v} = c \cdot (v_1, \dots, v_n) = (c \cdot v_1, \dots, c \cdot v_n).
+\]
+
+\begin{example}
+Let \( c = 2 \) and \( \mathbf{v} = (3, 4) \). Then  
+\[
+c \cdot \mathbf{v} = 2 \cdot (3, 4) = (6, 8).
+\]
+\end{example}
+
+\begin{example}
+Let \( c = -1 \) and \( \mathbf{v} = (3, 4, 5) \). Then  
+\[
+c \cdot \mathbf{v} = -1 \cdot (3, 4, 5) = (-3, -4, -5).
+\]
+\end{example}
+
+Here is how you can perform scalar multiplication in NumPy:
+
+\begin{minted}[frame=lines,fontsize=\small]{python}
+import numpy as np
+
+c = 2
+v = np.array([3, 4])
+print("c * v:", c * v)
+
+c = -1
+v = np.array([3, 4, 5])
+print("c * v:", c * v)
+\end{minted}
+
+From now on we will abbreviate the vector space \( (\mathbb{R}^n, +, \cdot) \) to simply \( \mathbb{R}^n \). \textit{However, you need to remember that a vector space is not just a set, but a set together with two associated functions (a vector addition and a scalar multiplication).}
+
+\subsection{Subspaces of \( \mathbb{R}^n \)}
+
+A \textbf{subspace} of \( \mathbb{R}^n \) is a subset of \( \mathbb{R}^n \) that is itself a vector space. This means a subspace inherits the structure of vector addition and scalar multiplication from \( \mathbb{R}^n \) and satisfies the properties of a vector space.
+
+A subset \( W \subseteq \mathbb{R}^n \) is therefore a subspace if it satisfies the following three conditions:
+
+\begin{enumerate}
+    \item \textbf{Zero Vector}: The zero vector \( \mathbf{0} \in \mathbb{R}^n \) is in \( W \).
+    \item \textbf{Closed Under Addition}: For any \( \mathbf{u}, \mathbf{v} \in W \), the sum \( \mathbf{u} + \mathbf{v} \in W \).
+    \item \textbf{Closed Under Scalar Multiplication}: For any \( \mathbf{v} \in W \) and \( c \in \mathbb{R} \), the product \( c \mathbf{v} \in W \).
+\end{enumerate}
+
+\begin{example}
+The simplest subspace of \( \mathbb{R}^n \) is the set containing only the zero vector:  
+\[
+W = \{ \mathbf{0} \}.
+\]  
+This is a subspace because it satisfies all the subspace properties: it contains \( \mathbf{0} \), and any operations on \( \mathbf{0} \) (addition or scalar multiplication) result in \( \mathbf{0} \).
+\end{example}
+
+\begin{example}
+A line passing through the origin in \( \mathbb{R}^2 \) is a subspace. For instance, the set of vectors:  
+\[
+W = \{ c \mathbf{v} : c \in \mathbb{R} \}, \quad \text{where } \mathbf{v} = \begin{bmatrix} 1 \\ 2 \end{bmatrix},
+\]  
+is a subspace.  
+
+The zero vector \( \mathbf{0} \) is in \( W \) because \( c = 0 \) produces \( \mathbf{0} \) and the set is closed under addition and scalar multiplication by construction.
+\end{example}
+
+\begin{example}
+A plane through the origin in \( \mathbb{R}^3 \) is also a subspace. For example:  
+\[
+W = \{ \mathbf{v} = \begin{bmatrix} x \\ y \\ z \end{bmatrix} : x + y + z = 0 \}.
+\]  
+This is a subspace because:
+\begin{itemize}
+    \item The zero vector \( \mathbf{0} = \begin{bmatrix} 0 \\ 0 \\ 0 \end{bmatrix} \) satisfies \( 0 + 0 + 0 = 0 \).  
+\item If \( \mathbf{u}, \mathbf{v} \in W \), then \( u_1 + u_2 + u_3 = 0 \) and \( v_1 + v_2 + v_3 = 0 \), so \( (\mathbf{u} + \mathbf{v}) \in W \).  
+\item If \( c \in \mathbb{R} \), then \( c \mathbf{u} \in W \) because scalar multiplication preserves the equation \( x + y + z = 0 \).
+\end{itemize}
+\end{example}
+
+Subspaces help us understand the structure of vector spaces by identifying smaller spaces within them. Common examples include the kernel and range of a matrix, which are subspaces of \( \mathbb{R}^n \).
+
+\subsection{Linear Combinations}
+
+A \textbf{linear combination} of vectors in \( \mathbb{R}^n \) is a vector obtained by scaling some vectors (via scalar multiplication) and then adding them together. Formally, given vectors \( \mathbf{v}_1, \mathbf{v}_2, \dots, \mathbf{v}_k \in \mathbb{R}^n \) and scalars \( c_1, c_2, \dots, c_k \in \mathbb{R} \), the linear combination is:
+\[
+\mathbf{u} = c_1 \cdot \mathbf{v}_1 + c_2 \cdot \mathbf{v}_2 + \cdots + c_k \cdot \mathbf{v}_k.
+\]
+
+In simpler terms, a linear combination is a "weighted sum" of vectors, where the weights are the scalars.
+
+\begin{example}
+Let \( \mathbf{v}_1 = (1, 2) \), \( \mathbf{v}_2 = (3, 4) \), and scalars \( c_1 = 2 \), \( c_2 = -1 \). The linear combination is:
+\[
+\mathbf{u} = c_1 \cdot \mathbf{v}_1 + c_2 \cdot \mathbf{v}_2 = 2 \cdot (1, 2) + (-1) \cdot (3, 4) = (2, 4) + (-3, -4) = (-1, 0).
+\]
+\end{example}
+
+Here is how you can compute this linear combination in NumPy:
+
+\begin{minted}[frame=lines,fontsize=\small]{python}
+import numpy as np
+
+v1 = np.array([1, 2])
+v2 = np.array([3, 4])
+
+c1 = 2
+c2 = -1
+
+print("c1 * v1 + c2 * v2 =", c1 * v1 + c2 * v2)
+\end{minted}
+
+\begin{example}
+Let \( \mathbf{v}_1 = (1, 2, 3) \), \( \mathbf{v}_2 = (4, 5, 6) \), \( \mathbf{v}_3 = (7, 8, 9) \), and scalars \( c_1 = 1 \), \( c_2 = 0 \), \( c_3 = -1 \). The linear combination is:
+\[
+\mathbf{u} = c_1 \cdot \mathbf{v}_1 + c_2 \cdot \mathbf{v}_2 + c_3 \cdot \mathbf{v}_3 = (1, 2, 3) + 0 \cdot (4, 5, 6) + (-1) \cdot (7, 8, 9) = (-6, -6, -6).
+\]
+\end{example}
+
+Here is how you can compute this linear combination in NumPy:
+
+\begin{minted}[frame=lines,fontsize=\small]{python}
+import numpy as np
+
+v1 = np.array([1, 2, 3])
+v2 = np.array([4, 5, 6])
+v3 = np.array([7, 8, 9])
+
+c1 = 1
+c2 = 0
+c3 = -1
+
+print("c1 * v1 + c2 * v2 + c3 * v3 =", c1 * v1 + c2 * v2 + c3 * v3)
+\end{minted}
+
+\subsection{The Dot Product}
+
+The \textbf{dot product} \( \langle \mathbf{v}, \mathbf{w} \rangle \) of two vectors \( \mathbf{v}, \mathbf{w} \in \mathbb{R}^n \) is a scalar obtained by summing the products of their corresponding components. You can think of it as the "weighted sum" of the components of one vector by the components of another:
+\[
+\langle \mathbf{v}, \mathbf{w} \rangle = \sum_{i=1}^n v_i w_i.
+\]
+
+\begin{example}
+Let \( \mathbf{v} = (2, 3) \) and \( \mathbf{w} = (4, -1) \). Then  
+\[
+\langle \mathbf{v}, \mathbf{w} \rangle = (2)(4) + (3)(-1) = 8 - 3 = 5.
+\]
+\end{example}
+
+Here is how you can compute the dot product in NumPy:
+
+\begin{minted}[frame=lines,fontsize=\small]{python}
+import numpy as np
+
+v = np.array([2, 3])
+w = np.array([4, -1])
+
+dot_product = np.dot(v, w)
+print("<v, w>:", dot_product)
+\end{minted}
+
+\subsection{The \( L^2 \)-norm}
+
+The \textbf{\( L^2 \)-norm} \( ||\mathbf{v}||_2 \) (also called the length of the vector) measures the magnitude of a vector \( \mathbf{v} \in \mathbb{R}^n \). It's obvious how to calculate this for two-dimensional vectors - you can simply use Pythagorean's theorem:
+
+\[
+||\mathbf{v}||_2 = \sqrt{v_1^2 + v_2^2}.
+\]
+
+This straightforwardly generalizes to n dimensions:
+% TODO: Explain why?
+
+\[
+||\mathbf{v}||_2 = \sqrt{\sum_{i=1}^n v_i^2}.
+\]
+
+\begin{example}
+Let \( \mathbf{v} = (3, 4) \). Then  
+\[
+||\mathbf{v}||_2 = \sqrt{3^2 + 4^2} = \sqrt{9 + 16} = \sqrt{25} = 5.
+\]
+\end{example}
+
+\begin{example}
+Let \( \mathbf{v} = (3, 4, 5) \). Then  
+\[
+||\mathbf{v}||_2 = \sqrt{3^2 + 4^2 + 5^2} = \sqrt{9 + 16 + 25} = \sqrt{50}.
+\]
+\end{example}
+
+Here is how you can compute the \( L^2 \)-norm in NumPy:
+
+\begin{minted}[frame=lines,fontsize=\small]{python}
+import numpy as np
+
+v = np.array([3, 4])
+
+l2_norm = np.linalg.norm(v)
+print("||v||_2:", l2_norm)
+\end{minted}
+
+The \( L^2 \)-norm is just one of many different norms. However, it is the one you will most commonly have to work with.
+
+\section{Linear Independence, Span and Basis}
+
+\subsection{Linear Independence}
+
+Two vectors are linearly dependent if one vector is simply the multiple of another. Otherwise, they are linearly independent. If we rewrite this, we get the definition: \\
+
+Two vectors \( \mathbf{v}_1, \mathbf{v}_2 \) in \( \mathbb{R}^n \) are \textbf{linearly independent} if and only if the equation  
+\[
+a_1 \mathbf{v}_1 + a_2 \mathbf{v}_2 = \mathbf{0}
+\]  
+has only the trivial solution \( a_1 = 0 \) and \( a_2 = 0 \). If \( a_1 \) and \( a_2 \) can take non-trivial values (not both zero), then the vectors are linearly dependent. \\
+
+Three vectors are linearly dependent if one vector is simply a linear combination of the two other vectors. Otherwise, they are linearly independent. If we rewrite this, we get the definition: \\
+
+Three vectors \( \mathbf{v}_1, \mathbf{v}_2, \mathbf{v}_3 \) in \( \mathbb{R}^n \) are \textbf{linearly independent} if and only if the equation  
+\[
+a_1 \mathbf{v}_1 + a_2 \mathbf{v}_2 + a_3 \mathbf{v}_3 = \mathbf{0}
+\]  
+has only the trivial solution \( a_1 = 0 \), \( a_2 = 0 \), and \( a_3 = 0 \). If there exist non-trivial scalars \( a_1, a_2, a_3 \) (not all zero) that satisfy this equation, then the vectors are linearly dependent. \\
+
+We can generalize this to an arbitrary number of vectors: \\
+
+Vectors \( \mathbf{v}_1, \dots, \mathbf{v}_k \) in \( \mathbb{R}^n \) are \textbf{linearly independent} if and only if the equation  
+\[
+a_1 \mathbf{v}_1 + a_2 \mathbf{v}_2 + \dots + a_k \mathbf{v}_k = \mathbf{0}
+\]  
+has only the trivial solution \( a_1 = a_2 = \dots = a_k = 0 \). In other words, no vector in the set can be expressed as a linear combination of the others.
+
+\begin{example}
+Let \( \mathbf{v}_1 = (1, 0) \) and \( \mathbf{v}_2 = (0, 1) \). The equation  
+\[
+a_1 \mathbf{v}_1 + a_2 \mathbf{v}_2 = \mathbf{0}
+\]  
+becomes \( a_1(1, 0) + a_2(0, 1) = (0, 0) \), which implies \( a_1 = 0 \) and \( a_2 = 0 \). Thus, \( \mathbf{v}_1 \) and \( \mathbf{v}_2 \) are linearly independent.
+\end{example}
+
+\begin{example}
+Let \( \mathbf{v}_1 = (1, 2) \) and \( \mathbf{v}_2 = (2, 4) \). The equation  
+\[
+a_1 \mathbf{v}_1 + a_2 \mathbf{v}_2 = \mathbf{0}
+\]  
+becomes \( a_1(1, 2) + a_2(2, 4) = (0, 0) \), which simplifies to \( a_1 + 2a_2 = 0 \) and \( 2a_1 + 4a_2 = 0 \). Solving this, we find \( a_1 = -2a_2 \), so there are non-trivial solutions. Thus, \( \mathbf{v}_1 \) and \( \mathbf{v}_2 \) are linearly dependent.
+\end{example}
+
+\subsection{Span}
+
+The \textbf{span} of the vectors \( \mathbf{v}_1, \dots, \mathbf{v}_n \) in \( \mathbb{R}^n \) is the set of all linear combinations of these vectors:
+\[
+\text{span}(\mathbf{v}_1, \dots, \mathbf{v}_n) = \{ a_1 \mathbf{v}_1 + \dots + a_n \mathbf{v}_n \mid a_1, \dots, a_n \in \mathbb{R} \}.
+\]
+The span represents all possible vectors that can be formed by scaling and adding \( \mathbf{v}_1, \dots, \mathbf{v}_n \).
+
+\begin{example}
+Let \( \mathbf{v}_1 = (1, 0) \) and \( \mathbf{v}_2 = (0, 1) \). The span of \( \mathbf{v}_1 \) and \( \mathbf{v}_2 \) is:
+\[
+\text{span}(\mathbf{v}_1, \mathbf{v}_2) = \{ a_1(1, 0) + a_2(0, 1) \mid a_1, a_2 \in \mathbb{R} \}.
+\]
+This is the entire plane \( \mathbb{R}^2 \), as any vector \( (x, y) \) in \( \mathbb{R}^2 \) can be written as \( x(1, 0) + y(0, 1) \).
+\end{example}
+
+\begin{example}
+Let \( \mathbf{v}_1 = (1, 2) \) and \( \mathbf{v}_2 = (2, 4) \). The span of \( \mathbf{v}_1 \) and \( \mathbf{v}_2 \) is:
+\[
+\text{span}(\mathbf{v}_1, \mathbf{v}_2) = \{ a_1(1, 2) + a_2(2, 4) \mid a_1, a_2 \in \mathbb{R} \}.
+\]
+Since \( \mathbf{v}_2 \) is a scalar multiple of \( \mathbf{v}_1 \), the span is a one-dimensional line through the origin.
+\end{example}
+
+\subsection{Basis}
+
+The vectors \( \mathbf{v}_1, \dots, \mathbf{v}_n \) form a \textbf{basis} of a vector space \( V \) if and only if:  
+
+\begin{enumerate}
+    \item They are linearly independent.
+    \item Their span equals the entire vector space \( V \), i.e., \( \text{span}(\mathbf{v}_1, \dots, \mathbf{v}_n) = V \).
+\end{enumerate}
+
+Put very simply, a basis is a linearly independent span of a vector space. \\
+
+A basis provides a minimal and complete set of vectors that can be used to represent any vector in \( V \) as a unique linear combination of the basis vectors.
+
+\begin{example}
+In \( \mathbb{R}^2 \), the standard basis is \( \mathbf{e}_1 = (1, 0) \) and \( \mathbf{e}_2 = (0, 1) \). These vectors are linearly independent and their span covers the entire plane \( \mathbb{R}^2 \). Therefore, \( \{ \mathbf{e}_1, \mathbf{e}_2 \} \) forms a basis of \( \mathbb{R}^2 \).
+\end{example}
+
+\begin{example}
+In \( \mathbb{R}^3 \), the standard basis is \( \mathbf{e}_1 = (1, 0, 0) \), \( \mathbf{e}_2 = (0, 1, 0) \), and \( \mathbf{e}_3 = (0, 0, 1) \). These vectors are linearly independent and span the entire space \( \mathbb{R}^3 \). Thus, \( \{ \mathbf{e}_1, \mathbf{e}_2, \mathbf{e}_3 \} \) forms a basis of \( \mathbb{R}^3 \).
+\end{example}
+
+While the standard basis \( \{ \mathbf{e}_1, \dots, \mathbf{e}_n \} \) is commonly used, any set of \( n \) linearly independent vectors that span the vector space \( V \) can serve as a basis. For example:  
+
+\begin{example}
+In \( \mathbb{R}^2 \), the vectors \( \mathbf{v}_1 = (1, 1) \) and \( \mathbf{v}_2 = (1, -1) \) form a basis. These vectors are linearly independent and their span covers all of \( \mathbb{R}^2 \). Any vector \( \mathbf{v} = (x, y) \in \mathbb{R}^2 \) can be expressed as a unique linear combination of \( \mathbf{v}_1 \) and \( \mathbf{v}_2 \).
+\end{example}
+
+\begin{example}
+In \( \mathbb{R}^3 \), the vectors \( \mathbf{v}_1 = (1, 1, 0) \), \( \mathbf{v}_2 = (0, 1, 1) \), and \( \mathbf{v}_3 = (1, 0, 1) \) form a basis. These vectors are linearly independent and their span covers all of \( \mathbb{R}^3 \).
+\end{example}
+
+An important property of a vector space \( V \) is that all bases of the space have the same number of vectors. This number is called the \textbf{dimension} \( dim(V) \) of the vector space.
+
+\begin{example}
+The dimension of \( \mathbb{R}^2 \) is 2, as the standard basis \( \{ (1, 0), (0, 1) \} \) contains two vectors.
+\end{example}
+
+\begin{example}
+The dimension of \( \mathbb{R}^3 \) is 3, as the standard basis \( \{ (1, 0, 0), (0, 1, 0), (0, 0, 1) \} \) contains three vectors.
+\end{example}
+
+This property guarantees that the number of vectors in any basis of a given vector space is always the same. \\
+
+It's easy to see that \( dim(\mathbb{R}^n) = n \).
+
+\section{Matrices and Matrix Operations}
+
+\subsection{Matrices}
+
+Matrices are rectangular arrays of numbers organized into rows and columns, and they are fundamental objects in linear algebra. A matrix \( A \) with \( n \) rows and \( m \) columns is said to belong to \( \mathbb{R}^{n \times m} \):
+
+\[
+A = \begin{bmatrix}
+a_{11} & a_{12} & \cdots & a_{1m} \\
+a_{21} & a_{22} & \cdots & a_{2m} \\
+\vdots & \vdots & \ddots & \vdots \\
+a_{n1} & a_{n2} & \cdots & a_{nm}
+\end{bmatrix}.
+\]
+
+Each entry in the matrix is identified by its position, given as \( a_{ij} \), where \( i \) is the row index and \( j \) is the column index.
+
+\begin{example}
+Let \( A \) be a \( 2 \times 3 \) matrix:  
+\[
+A = \begin{bmatrix}
+1 & 2 & 3 \\
+4 & 5 & 6
+\end{bmatrix}.
+\]  
+Here, \( a_{11} = 1 \), \( a_{12} = 2 \), \( a_{21} = 4 \), and so on.
+\end{example}
+
+Fundamentally, a matrix \( A \in \mathbb{R}^{n \times m} \) represents a linear transformation \( f \colon \mathbb{R}^m \to \mathbb{R}^n \), where for a vector \( \mathbf{v} \in \mathbb{R}^m \), the product \( A\mathbf{v} \) gives the transformed vector \( f(\mathbf{v}) \). This means that the operation of multiplying a matrix by a vector captures how the matrix acts as a function transforming inputs from one vector space to another. \\
+
+Consider  
+\[
+A = \begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix}, \quad \mathbf{v} = \begin{bmatrix} v_1 \\ v_2 \end{bmatrix}.
+\]  
+
+The linear transformation represented by \( A \) is given by:  
+\[
+f(\mathbf{v}) = A\mathbf{v} = \begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix} \begin{bmatrix} v_1 \\ v_2 \end{bmatrix}.
+\]  
+Expanding this, the transformation maps \( \mathbf{v} = \begin{bmatrix} v_1 \\ v_2 \end{bmatrix} \) to:
+\[
+f(\mathbf{v}) = \begin{bmatrix} v_1 + 2v_2 \\ 3v_1 + 4v_2 \end{bmatrix}.
+\]
+
+Thus, the linear transformation \( f \) is explicitly defined as:  
+\[
+f(v_1, v_2) = (v_1 + 2v_2, \, 3v_1 + 4v_2).
+\]
+
+\subsection{Scalar Multiplication (\( cA \))}
+  
+The scalar multiplication of a matrix \( A \in \mathbb{R}^{n \times m} \) by a scalar \( c \in \mathbb{R} \) is the matrix \( B \in \mathbb{R}^{n \times m} \) where each entry \( b_{ij} \) is given by:  
+\[
+b_{ij} = c \cdot a_{ij}.
+\]
+
+This corresponds to scaling the linear transformation \( f \) represented by \( A \) by the scalar \( c \), resulting in a new transformation \( c \cdot f \), where \( (c \cdot f)(\mathbf{v}) = c \cdot f(\mathbf{v}) \).
+
+\begin{example}
+Let  
+\[
+A = \begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix}, \quad c = 2.
+\]  
+Then  
+\[
+cA = \begin{bmatrix} 2 \cdot 1 & 2 \cdot 2 \\ 2 \cdot 3 & 2 \cdot 4 \end{bmatrix} = \begin{bmatrix} 2 & 4 \\ 6 & 8 \end{bmatrix}.
+\]
+\end{example}
+
+\subsection{Matrix Addition (\( A + B \))}
+
+The sum of two matrices \( A, B \in \mathbb{R}^{n \times m} \) is a matrix \( C \in \mathbb{R}^{n \times m} \), where each entry \( c_{ij} \) is given by:  
+\[
+c_{ij} = a_{ij} + b_{ij}.
+\]
+
+Matrix addition corresponds to the addition of the linear transformations \( f \) and \( g \) represented by \( A \) and \( B \), respectively. The resulting transformation \( h \) satisfies \( h(\mathbf{v}) = f(\mathbf{v}) + g(\mathbf{v}) \).
+
+\begin{example}
+Let  
+\[
+A = \begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix}, \quad B = \begin{bmatrix} 5 & 6 \\ 7 & 8 \end{bmatrix}.
+\]  
+Then  
+\[
+C = A + B = \begin{bmatrix} 1 + 5 & 2 + 6 \\ 3 + 7 & 4 + 8 \end{bmatrix} = \begin{bmatrix} 6 & 8 \\ 10 & 12 \end{bmatrix}.
+\]
+\end{example}
+
+\subsection{Matrix-Vector Multiplication (\( Av \))}
+
+The product of a matrix \( A \in \mathbb{R}^{n \times m} \) and a vector \( \mathbf{v} \in \mathbb{R}^m \) is a vector \( \mathbf{u} \in \mathbb{R}^n \), where each entry \( u_i \) is given by:  
+\[
+u_i = \sum_{j=1}^m a_{ij} v_j.
+\]
+
+This operation directly represents applying the linear transformation \( f \) defined by \( A \) to the vector \( \mathbf{v} \), producing the transformed vector \( f(\mathbf{v}) \).
+
+\begin{example}
+Let  
+\[
+A = \begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix}, \quad \mathbf{v} = \begin{bmatrix} 5 \\ 6 \end{bmatrix}.
+\]  
+Then  
+\[
+Av = \begin{bmatrix} 1 \cdot 5 + 2 \cdot 6 \\ 3 \cdot 5 + 4 \cdot 6 \end{bmatrix} = \begin{bmatrix} 17 \\ 39 \end{bmatrix}.
+\]
+\end{example}
+
+\subsection{Matrix Multiplication (\( AB \))}
+ 
+The product of two matrices \( A \in \mathbb{R}^{n \times m} \) and \( B \in \mathbb{R}^{m \times p} \) is a matrix \( C \in \mathbb{R}^{n \times p} \), where each entry \( c_{ij} \) is given by:  
+\[
+c_{ij} = \sum_{k=1}^m a_{ik} b_{kj}.
+\]
+
+Matrix multiplication corresponds to the composition of the linear transformations \( f \) and \( g \) represented by \( A \) and \( B \), respectively. The resulting transformation \( h \) satisfies \( h(\mathbf{v}) = f(g(\mathbf{v})) \).
+
+\begin{example}
+Let  
+\[
+A = \begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix}, \quad B = \begin{bmatrix} 5 & 6 \\ 7 & 8 \end{bmatrix}.
+\]  
+Then  
+\[
+AB = \begin{bmatrix} 19 & 22 \\ 43 & 50 \end{bmatrix}.
+\]
+\end{example}
+
+\subsection{Matrix Inverse (\( A^{-1} \))}
+
+The inverse of a square matrix \( A \) is a matrix \( A^{-1} \) such that:  
+\[
+A A^{-1} = A^{-1} A = I,
+\]  
+where \( I \) is the identity matrix. \\
+
+The matrix inverse corresponds to the inverse of the linear transformation \( f \) represented by \( A \). If \( A \mathbf{v} = f(\mathbf{v}) \), then \( A^{-1} f(\mathbf{v}) = \mathbf{v} \).
+
+\begin{example}
+Let  
+\[
+A = \begin{bmatrix} 4 & 7 \\ 2 & 6 \end{bmatrix}, \quad A^{-1} = \begin{bmatrix} 0.6 & -0.7 \\ -0.2 & 0.4 \end{bmatrix}.
+\]  
+Verifying:  
+\[
+A A^{-1} = \begin{bmatrix} 4 & 7 \\ 2 & 6 \end{bmatrix} \begin{bmatrix} 0.6 & -0.7 \\ -0.2 & 0.4 \end{bmatrix} = \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix}.
+\]
+\end{example}
+
+\section{Kernel and Range}
+
+Understanding the kernel and range of a matrix is fundamental in linear algebra. These concepts describe the behavior of a matrix as a linear transformation, identifying vectors that are mapped to zero (kernel) and vectors that can be reached through the transformation (range).
+
+\subsection{Kernel (\( \text{kern}(A) \))}
+ 
+Let \( A \in \mathbb{R}^{m \times n} \). The \textbf{kernel} (or null space) of \( A \), denoted \( \text{kern}(A) \), is the set of all vectors \( \mathbf{v} \in \mathbb{R}^n \) such that:  
+\[
+A \mathbf{v} = \mathbf{0}.
+\]
+
+In simpler terms, the kernel contains all vectors \( \mathbf{v} \) that the matrix \( A \) maps to the zero vector.
+
+To find \( \text{kern}(A) \), just solve the equation \( A \mathbf{v} = \mathbf{0} \) for \( \mathbf{v} \).
+
+\begin{example}
+Let  
+\[
+A = \begin{bmatrix} 1 & 2 \\ 2 & 4 \end{bmatrix}.
+\]  
+Solve \( A \mathbf{v} = \mathbf{0} \), where \( \mathbf{v} = \begin{bmatrix} v_1 \\ v_2 \end{bmatrix} \):  
+\[
+\begin{bmatrix} 1 & 2 \\ 2 & 4 \end{bmatrix} \begin{bmatrix} v_1 \\ v_2 \end{bmatrix} = \begin{bmatrix} 0 \\ 0 \end{bmatrix}.
+\]
+This expands to the system of equations:  
+\[
+v_1 + 2v_2 = 0, \quad 2v_1 + 4v_2 = 0.
+\]
+The second equation is redundant, so \( v_1 + 2v_2 = 0 \) simplifies to \( v_1 = -2v_2 \). Thus,  
+\[
+\text{kern}(A) = \left\{ \begin{bmatrix} -2 \\ 1 \end{bmatrix} t : t \in \mathbb{R} \right\}.
+\]
+\end{example}
+
+\subsection{Range (\( \text{range}(A) \))}
+
+Let \( A \in \mathbb{R}^{m \times n} \). The \textbf{range} (or column space) of \( A \), denoted \( \text{range}(A) \), is the set of all vectors \( \mathbf{w} \in \mathbb{R}^m \) such that:  
+\[
+A \mathbf{v} = \mathbf{w}, \quad \text{for some } \mathbf{v} \in \mathbb{R}^n.
+\]
+
+In simpler terms, the range contains all vectors that can be expressed as a linear combination of the columns of \( A \). \\
+
+To find \( \text{range}(A) \), identify all linear combinations of the columns of \( A \). This is equivalent to reducing \( A \) to row echelon form and identifying the pivot columns.
+
+\begin{example}
+Let  
+\[
+A = \begin{bmatrix} 1 & 2 \\ 2 & 4 \end{bmatrix}.
+\]  
+The columns of \( A \) are \( \mathbf{a}_1 = \begin{bmatrix} 1 \\ 2 \end{bmatrix} \) and \( \mathbf{a}_2 = \begin{bmatrix} 2 \\ 4 \end{bmatrix} \). Notice that \( \mathbf{a}_2 = 2 \mathbf{a}_1 \), so the range of \( A \) is spanned by \( \mathbf{a}_1 \):  
+\[
+\text{range}(A) = \text{span}\left\{ \begin{bmatrix} 1 \\ 2 \end{bmatrix} \right\}.
+\]
+Thus, \( \text{range}(A) \) is a 1-dimensional subspace of \( \mathbb{R}^2 \).
+\end{example}
+
+\subsection{Rank and Dimension Formula}
+
+The \textbf{rank} of a matrix \( A \), denoted \( \text{rank}(A) \), is the dimension of the range of \( A \), i.e., the number of linearly independent columns of \( A \). \\
+ 
+You can determine the rank of \( A \) by performing Gaussian elimination and counting the number of non-zero rows in the row echelon form of \( A \). \\
+ 
+For \( A \in \mathbb{R}^{m \times n} \), the following relationship holds:  
+\[
+\dim(\text{kern}(A)) + \dim(\text{range}(A)) = n.
+\]
+
+This is known as the \textbf{dimension formula} (or the rank-nullity theorem).
+
+\begin{example}
+Let  
+\[
+A = \begin{bmatrix} 1 & 2 \\ 2 & 4 \end{bmatrix}.
+\]  
+
+From the previous examples:
+\begin{itemize}
+    \item \( \dim(\text{kern}(A)) = 1 \) (one free variable)
+    \item \( \dim(\text{range}(A)) = 1 \) (one pivot column)
+\end{itemize}
+
+Thus:  
+\[
+\dim(\text{kern}(A)) + \dim(\text{range}(A)) = 1 + 1 = 2,
+\]  
+which equals the number of columns of \( A \).
+\end{example}
+
+\section{Determinant}
+
+\subsection{Intuition}
+
+The determinant of a matrix is a single number that summarizes the effects of a matrix as a linear transformation. It measures how the matrix stretches space, what it does to the orientation of the space and it tells whether the transformation is invertible. \\
+
+Remember that a matrix always represents a particular linear transformation. A linear transformation can transform space in several ways:
+
+\begin{enumerate}
+    \item \textbf{Scale}: It stretches or shrinks space (i.e. changes the magnitude of the vectors).
+    \item \textbf{Orientation}: It can change the orientation of space (i.e. the direction of the vectors).
+    \item \textbf{Collapsing}: It can flatten space into a lower dimension (e.g. it can transform a 2D space into a 1D space meaning that after the transformation all vectors would be on a line).
+\end{enumerate}
+
+\begin{example}
+\[
+A = \begin{bmatrix} 2 & 0 \\ 0 & 2 \end{bmatrix}
+\]
+
+This matrix scales all vectors by a factor of 2.
+\end{example}
+
+\begin{example}
+    \[
+A = \begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix}
+\]
+
+This matrix reflects vectors across the x-axis. 
+\end{example}
+
+\begin{example}
+\[
+A = \begin{bmatrix} 1 & 1 \\ 0 & 0 \end{bmatrix}
+\]
+
+This matrix collapses 2D space into a line along the vector \(\begin{bmatrix} 1 \\ 0 \end{bmatrix}\).
+\end{example}
+
+The determinant captures these effects in a single number.
+
+\begin{enumerate}
+    \item \textbf{Scaling}: The determinant measures how the matrix scales the space:
+    \begin{itemize}
+        \item In \( 2D \), the determinant measures the area of a transformed unit square
+        \item In \( 3D \), it measures the volume of a transformed unit cube
+        \item More generally, in \( n \)-dimensional space, it measures the \( n \)-dimensional "volume" of the transformed unit hypercube
+    \end{itemize}
+    \item \textbf{Orientation}: The determinant measures how the matrix changes the "orientation" of space:
+    \begin{itemize}
+        \item If the sign is positive, the transformation preserves orientation (no flipping)
+        \item If the sign is negative, the transformation flips the orientation (e.g. mirror reflection)
+    \end{itemize}
+    \item If the determinant is \( 0 \), the transformation collapses space into a lower dimension (e.g., a square becomes a line or a cube becomes a plane). This means the matrix is \textbf{not invertible}.
+\end{enumerate}
+
+\begin{example}
+    \[
+A = \begin{bmatrix} 2 & 0 \\ 0 & 2 \end{bmatrix}
+\]
+
+This matrix scales all vectors by a factor of 2. The area of a unit square will therefore be 4, i.e. the determinant should be 4.
+\end{example}
+
+\begin{example}
+    \[
+A = \begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix}
+\]
+
+This matrix reflects vectors across the x-axis. Since it "flips" the orientation of the space, the determinant should be negative. Since the area of a unit square is 1, the determinant should be -1.
+\end{example}
+
+\begin{example}
+\[
+A = \begin{bmatrix} 1 & 1 \\ 0 & 0 \end{bmatrix}
+\]
+
+This matrix collapses 2D space into a line along the vector \(\begin{bmatrix} 1 \\ 0 \end{bmatrix}\). Therefore, the determinant should be 0.
+\end{example}
+
+\subsection{Calculating Determinants}
+
+For a \( 2 \times 2 \) matrix \( A = \begin{bmatrix} a & b \\ c & d \end{bmatrix} \), the determinant is given by:  
+\[
+\text{det}(A) = ad - bc.
+\]
+
+\begin{example}
+    Let  
+\[
+A = \begin{bmatrix} 3 & 4 \\ 2 & 5 \end{bmatrix}.
+\]  
+The determinant is:  
+\[
+\text{det}(A) = (3)(5) - (4)(2) = 15 - 8 = 7.
+\]
+\end{example}
+
+Here is a code example:
+
+\begin{minted}[frame=lines,fontsize=\small]{python}
+import numpy as np
+
+A = np.array([[3, 4], [2, 5]])
+det_A = np.linalg.det(A)
+print("Determinant of A:", det_A)
+\end{minted}
+
+For a \( 3 \times 3 \) matrix \( A = \begin{bmatrix} a & b & c \\ d & e & f \\ g & h & i \end{bmatrix} \), the determinant is:  
+\[
+\text{det}(A) = a(ei - fh) - b(di - fg) + c(dh - eg).
+\]
+ 
+\begin{example}
+    Let  
+\[
+A = \begin{bmatrix} 1 & 2 & 3 \\ 4 & 5 & 6 \\ 7 & 8 & 9 \end{bmatrix}.
+\]  
+The determinant is:  
+\[
+\text{det}(A) = 1((5)(9) - (6)(8)) - 2((4)(9) - (6)(7)) + 3((4)(8) - (5)(7)),
+\]  
+which simplifies to:  
+\[
+\text{det}(A) = 1(-3) - 2(-6) + 3(-3) = -3 + 12 - 9 = 0.
+\]  
+Since \( \text{det}(A) = 0 \), the matrix \( A \) collapses space and is not invertible.
+\end{example}
+
+Here is an example:
+
+\begin{minted}[frame=lines,fontsize=\small]{python}
+import numpy as np
+
+A = np.array([[1, 2, 3], [4, 5, 6], [7, 8, 9]])
+det_A = np.linalg.det(A)
+print("Determinant of A:", det_A)
+\end{minted}
+
+\begin{remark}
+    The determinant calculation follows mostly directly from the definition. For matrices that have a dimension higher than \( 3 \times 3 \) there is no more straightforward rule and the calculations get really complicated.
+\end{remark}
+
+\section{Eigenvalues and Eigenvectors}
+
+\subsection{The Eigenvalue Problem}
+
+Similar to determinants, eigenvalues and eigenvectors provide insight into the behavior of a matrix as a linear transformation. However, determinants tell you something about the effect of the linear transformation on the entire space while eigenvalues and eigenvectors tell you something about the effect of the linear transformation on \textit{specific vectors of that space}. \\
+
+Consider a matrix \( A \in \mathbb{R}^{n \times n} \) which represents a linear transformation \( f \). An eigenvector is a vector that, when you apply \( A \) to it, doesn't change direction (i.e. it's only scaled by some factor \( \lambda \)). \\
+
+Put more formally, a scalar \( \lambda \in \mathbb{R} \) is an \textbf{eigenvalue} of a matrix \( A \in \mathbb{R}^{n \times n} \) if there exists a non-zero vector \( \mathbf{v} \in \mathbb{R}^n \) (called an \textbf{eigenvector}) such that: 
+\[
+A \mathbf{v} = \lambda \mathbf{v}.
+\] \\
+
+To find the eigenvalues of a matrix \( A \), you solve the \textbf{characteristic equation}:  
+\[
+\text{det}(A - \lambda I) = 0,
+\]
+where \( I \) is the identity matrix. This equation determines the possible values of \( \lambda \).
+
+\begin{remark}
+The characteristic equation is a direct consequence of the definition.
+\end{remark}
+
+\begin{example}
+    Let  
+\[
+A = \begin{bmatrix} 4 & 1 \\ 2 & 3 \end{bmatrix}.
+\]  
+To find the eigenvalues, solve \( \text{det}(A - \lambda I) = 0 \):  
+\[
+A - \lambda I = \begin{bmatrix} 4 - \lambda & 1 \\ 2 & 3 - \lambda \end{bmatrix}.
+\]  
+The determinant is:  
+\[
+\text{det}(A - \lambda I) = (4 - \lambda)(3 - \lambda) - (2)(1) = \lambda^2 - 7\lambda + 10.
+\]  
+Solving \( \lambda^2 - 7\lambda + 10 = 0 \) gives \( \lambda = 5 \) and \( \lambda = 2 \). Thus, the eigenvalues of \( A \) are \( 5 \) and \( 2 \).
+\end{example}
+
+Here is the example in code:
+
+\begin{minted}[frame=lines,fontsize=\small]{python}
+import numpy as np
+
+A = np.array([[4, 1], [2, 3]])
+eigenvalues, _ = np.linalg.eig(A)
+print("Eigenvalues of A:", eigenvalues)
+\end{minted}
+
+After finding the eigenvalues, the eigenvectors are obtained by solving \( (A - \lambda I) \mathbf{v} = 0 \) for each eigenvalue \( \lambda \). \\
+
+All the eigenvectors of the eigenvalue form the \textbf{eigenspace}. \\
+
+It's important to note that technically each eigenvalue has infinitely many eigenvectors since any non-zero scalar multiple of an eigenvector is also an eigenvector of the same eigenvalue. \\
+
+\begin{example}
+    For \( A = \begin{bmatrix} 4 & 1 \\ 2 & 3 \end{bmatrix} \), eigenvalues are \( \lambda = 5 \) and \( \lambda = 2 \). Find the eigenvector for \( \lambda = 5 \):  
+\[
+A - 5I = \begin{bmatrix} -1 & 1 \\ 2 & -2 \end{bmatrix}.
+\]
+Solve \( \begin{bmatrix} -1 & 1 \\ 2 & -2 \end{bmatrix} \begin{bmatrix} v_1 \\ v_2 \end{bmatrix} = \begin{bmatrix} 0 \\ 0 \end{bmatrix} \), which simplifies to \( v_1 = v_2 \). Thus, an eigenvector for \( \lambda = 5 \) is:  
+\[
+\mathbf{v}_1 = \begin{bmatrix} 1 \\ 1 \end{bmatrix}.
+\]
+Similarly, solve for \( \lambda = 2 \) to find the eigenvector:  
+\[
+\mathbf{v}_2 = \begin{bmatrix} 1 \\ -2 \end{bmatrix}.
+\]
+\end{example}
+
+Here is the example in code:
+
+\begin{minted}[frame=lines,fontsize=\small]{python}
+import numpy as np
+
+A = np.array([[4, 1], [2, 3]])
+eigenvalues, eigenvectors = np.linalg.eig(A)
+print("Eigenvalues of A:", eigenvalues)
+print("Eigenvectors of A:\n", eigenvectors)
+\end{minted}
+
+\begin{remark}
+    The \textbf{algebraic multiplicity} of an eigenvalue is the number of times the eigenvalue appears as the root of the characteristic polynomial. The \textbf{geometric multiplicity} of an eigenvalue is the dimension of the eigenspace corresponding to the eigenvalue. The geometric multiplicity is always less or equal to the algebraic multiplicity.
+\end{remark}
+
+\subsection{Diagonalization}
+
+A matrix \( A \in \mathbb{R}^{n \times n} \) is \textbf{diagonalizable} if it has \( n \) linearly independent eigenvectors. In this case, we can write \( A \) as:  
+\[
+A = S D S^{-1},
+\]
+where:
+\begin{itemize}
+    \item \( S \) is the matrix whose columns are the eigenvectors of \( A \)
+    \item  \( D \) is a diagonal matrix with the corresponding eigenvalues on the diagonal
+\end{itemize}
+
+\begin{example}
+    Let \( A = \begin{bmatrix} 4 & 1 \\ 2 & 3 \end{bmatrix} \). The eigenvalues are \( \lambda = 5 \) and \( \lambda = 2 \), with corresponding eigenvectors \( \mathbf{v}_1 = \begin{bmatrix} 1 \\ 1 \end{bmatrix} \) and \( \mathbf{v}_2 = \begin{bmatrix} 1 \\ -2 \end{bmatrix} \). Construct \( S \) and \( D \):  
+\[
+S = \begin{bmatrix} 1 & 1 \\ 1 & -2 \end{bmatrix}, \quad D = \begin{bmatrix} 5 & 0 \\ 0 & 2 \end{bmatrix}.
+\]
+You can easily verify that \( A = SDS^{-1} \).
+\end{example}
+
+Here is the example in code:
+
+\begin{minted}[frame=lines,fontsize=\small]{python}
+import numpy as np
+
+A = np.array([[4, 1], [2, 3]])
+eigenvalues, eigenvectors = np.linalg.eig(A)
+S = eigenvectors
+D = np.diag(eigenvalues)
+S_inv = np.linalg.inv(S)
+A_reconstructed = S @ D @ S_inv
+
+print("Matrix S (eigenvectors):\n", S)
+print("Matrix D (eigenvalues):\n", D)
+print("Reconstructed A:\n", A_reconstructed)
+\end{minted}
+
+If a matrix \( A \in \mathbb{R}^{n \times n} \) has \( n \) distinct eigenvalues, then \( A \) is always diagonalizable.
+
+\end{document}
