@@ -417,11 +417,115 @@ This property guarantees that the number of vectors in any basis of a given vect
 
 It's easy to see that \( dim(\mathbb{R}^n) = n \).
 
+\section{Linear Transformations}
+
+\subsection{Linear Transformations}
+
+Intuitively, linear transformations are functions take vectors as input and produce vectors as output while keeping two properties intact:
+
+\begin{enumerate}
+    \item Straightness: Straight lines remain straight lines, no bending or curving occurs.
+    \item Preservation of origin: The origin (0-vector) is mapped to itself.
+\end{enumerate}
+
+If you think of a grid on the plane, a linear transformation would keep grid lines parallel and evenly spaced.
+Basically, a linear transformation respects the grid structure.
+
+TODO: Grid image
+
+How can we formalize this?
+
+Consider a point \( \mathbf{u} + \mathbf{v} \).
+Geometrically, this point can be reached by starting at the origin, going along \( \mathbf{u} \), and then going along \( \mathbf{v} \).
+A linear transformation respects the grid structure so the point \( f(\mathbf{u} + \mathbf{v}) \) can be reached by going along \( f(\mathbf{u}) \) and then \( f(\mathbf{v}) \).
+That is, it doesn't matter whether we first transform then add or first add then transform.
+
+Put differently, a linear transformation \( f \) would have to satisfy \( f(\mathbf{u} + \mathbf{v}) = f(\mathbf{u}) + f(\mathbf{v}) \).
+
+Similarly, consider a point \( c\mathbf{u} \).
+Geometrically, this point can be reached by starting at the origin, going along \( \mathbf{u} \), and then scaling by \( c \).
+A linear transformation respects the grid structure so the point \( f(c\mathbf{u}) \) can be reached by going along \( f(\mathbf{u}) \) and then scaling by \( c \).
+That is, it doesn't matter whether we first transform then scale or first scale then transform.
+
+Put differently, a linear transformation \( f \) would have to satisfy \( f(c\mathbf{u}) = c f(\mathbf{u}) \).
+
+Mathematically, this means that a linear transformation is a function \( f \colon \mathbb{R}^n \to \mathbb{R}^m \) that satisfies the following properties:
+
+\begin{enumerate}
+    \item Additivity: \( f(\mathbf{u} + \mathbf{v}) = f(\mathbf{u}) + f(\mathbf{v}) \)
+    \item Homogeneity: \( f(c\mathbf{u}) = c f(\mathbf{u}) \)
+\end{enumerate}
+
+\begin{example}
+Consider the linear transformation that rotates vectors by \( 90^\circ \) counterclockwise.
+We can formalize this by realizing that such a transformation will map the x-coordinate of the vector to the y-coodinate of the output vector and the y-coordinate of the vector to the negative x-coordinate of the output vector.
+Therefore, the linear transformation is given by \( f(x, y) = (-y, x) \).
+
+The full geometric argument for this is a bit complicated and unnecessary as we will realize in a second that we can massively simplify it.
+\end{example}
+
+Linear transformations are very nice because we can fully understand the effect of the transformation by understanding how it acts on the basis vectors.
+
+Consider a linear transformation \( f \colon \mathbb{R}^n \to \mathbb{R}^m \) and a basis \( \{ \mathbf{v}_1, \dots, \mathbf{v}_n \} \) of \( \mathbb{R}^n \).
+
+Then we can write any vector \( f(\mathbf{v}) \in \mathbb{R}^n \) as a linear combination of the transformed basis vectors:
+
+$$
+f(\mathbf{v}) = f(a_1 \mathbf{v}_1 + \dots + a_n \mathbf{v}_n) = a_1 f(\mathbf{v}_1) + \dots + a_n f(\mathbf{v}_n)
+$$
+
+This fact enormously simplifies working with linear transformations.
+
+\begin{example}
+Consider the linear transformation that rotates vectors by \( 90^\circ \) counterclockwise.
+We immediately see that $f\left(\begin{bmatrix} 1 \\ 0 \end{bmatrix}\right) = \begin{bmatrix} 0 \\ 1 \end{bmatrix}$ and $f\left(\begin{bmatrix} 0 \\ 1 \end{bmatrix}\right) = \begin{bmatrix} -1 \\ 0 \end{bmatrix}$.
+
+From this, we can infer that
+
+$$
+f\left(\begin{bmatrix} x \\ y \end{bmatrix}\right) = x f\left(\begin{bmatrix} 1 \\ 0 \end{bmatrix}\right) + y f\left(\begin{bmatrix} 0 \\ 1 \end{bmatrix}\right) = x \begin{bmatrix} 0 \\ 1 \end{bmatrix} + y \begin{bmatrix} -1 \\ 0 \end{bmatrix} = \begin{bmatrix} -y \\ x \end{bmatrix}
+$$
+
+This is much simpler than trying to do the full geometric argument for a 90 degree rotation.
+\end{example}
+
+\subsection{Scalar Multiplication (cf)}
+
+The scalar multiplication of a linear transformation \( f \colon \mathbb{R}^n \to \mathbb{R}^m \) by a scalar \( c \in \mathbb{R} \) is the linear transformation \( cf \colon \mathbb{R}^n \to \mathbb{R}^m \) defined by:
+
+$$
+(cf)(\mathbf{v}) = c f(\mathbf{v})
+$$
+
+Basically, we just scale every output of \( f \) by \( c \).
+
+\begin{example}
+Consider the linear transformation that rotates vectors by \( 90^\circ \) counterclockwise, \( f \colon \mathbb{R}^2 \to \mathbb{R}^2, f(x, y) = (-y, x) \).
+
+Set $c = 2$. Then $cf$ is the linear transformation that rotates vectors by $90^\circ$ counterclockwise and scales them by a factor of $2$ at the same time.
+
+We can write $(2f)(x, y) = 2f(x, y) = 2(-y, x) = (-2y, 2x)$.
+\end{example}
+
+\subsection{Addition (f+g)}
+
+Consider two linear transformations \( f, g \colon \mathbb{R}^n \to \mathbb{R}^m \).
+
+The addition of two linear transformations \( f \) and \( g \) is the linear transformation \( f + g \colon \mathbb{R}^n \to \mathbb{R}^m \) defined by:
+
+$$
+(f+g)(\mathbf{v}) = f(\mathbf{v}) + g(\mathbf{v})
+$$
+
+Basically, we just add the outputs of \( f \) and \( g \).
+
 \section{Matrices and Matrix Operations}
 
 \subsection{Matrices}
 
-Matrices are rectangular arrays of numbers organized into rows and columns, and they are fundamental objects in linear algebra. A matrix \( A \) with \( n \) rows and \( m \) columns is said to belong to \( \mathbb{R}^{n \times m} \):
+\textbf{Matrices} are some of the most important objects in linear algebra. \\
+
+The simplest way to introduce matrices is as rectangular arrays of numbers organized into rows and columns:
 
 \[
 A = \begin{bmatrix}
@@ -444,6 +548,11 @@ A = \begin{bmatrix}
 \]  
 Here, \( a_{11} = 1 \), \( a_{12} = 2 \), \( a_{21} = 4 \), and so on.
 \end{example}
+
+The set of all \( n \times m \) matrices is denoted by \( \mathbb{R}^{n \times m} \).
+
+Rectangular arrays of numbers are not particularly interesting by themselves.
+What makes matrices so important is that they represent linear transformations.
 
 Fundamentally, a matrix \( A \in \mathbb{R}^{n \times m} \) represents a linear transformation \( f \colon \mathbb{R}^m \to \mathbb{R}^n \), where for a vector \( \mathbf{v} \in \mathbb{R}^m \), the product \( A\mathbf{v} \) gives the transformed vector \( f(\mathbf{v}) \). This means that the operation of multiplying a matrix by a vector captures how the matrix acts as a function transforming inputs from one vector space to another. \\
 
